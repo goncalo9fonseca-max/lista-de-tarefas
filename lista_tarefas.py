@@ -2,19 +2,26 @@ import json
 import os
 
 FICHEIRO = "tarefas.json"
+ORDEM = {"alta": 0, "média": 1, "baixa": 2}
 
 def carregar_tarefas(ficheiro=FICHEIRO):
     if os.path.exists(ficheiro):
         with open(ficheiro, "r", encoding="utf-8") as f:
-            return json.load(f)
+            tarefas = json.load(f)
+        for t in tarefas:
+            t.setdefault("prioridade", "média")
+        return tarefas
     return []
 
 def guardar_tarefas(tarefas, ficheiro=FICHEIRO):
     with open(ficheiro, "w", encoding="utf-8") as f:
         json.dump(tarefas, f, ensure_ascii=False, indent=2)
 
-def adicionar_tarefa(tarefas, texto):
-    tarefas.append({"texto": texto, "feita": False})
+def adicionar_tarefa(tarefas, texto, prioridade="média"):
+    if prioridade not in ORDEM:
+        raise ValueError("Prioridade inválida.")
+    tarefas.append({"texto": texto, "feita": False, "prioridade": prioridade})
+    tarefas.sort(key=lambda t: ORDEM[t["prioridade"]])
 
 def marcar_feita(tarefas, numero):
     if not 1 <= numero <= len(tarefas):
@@ -33,12 +40,19 @@ def ler_numero(pergunta):
         except ValueError:
             print("Erro: escreve um número inteiro, por exemplo 1 ou 2.")
 
+def ler_prioridade():
+    while True:
+        escolha = input("Prioridade (alta, média, baixa): ").strip().lower()
+        if escolha in ORDEM:
+            return escolha
+        print("Erro: escreve alta, média ou baixa.")
+
 def mostrar_tarefas(tarefas):
     if not tarefas:
         print("Não há tarefas.")
     for i, tarefa in enumerate(tarefas, start=1):
         estado = "✓" if tarefa["feita"] else " "
-        print(f"{i}. [{estado}] {tarefa['texto']}")
+        print(f"{i}. [{estado}] ({tarefa['prioridade']}) {tarefa['texto']}")
 
 def main():
     tarefas = carregar_tarefas()
@@ -54,7 +68,8 @@ def main():
             mostrar_tarefas(tarefas)
         elif opcao == "2":
             texto = input("Nova tarefa: ")
-            adicionar_tarefa(tarefas, texto)
+            prioridade = ler_prioridade()
+            adicionar_tarefa(tarefas, texto, prioridade)
             guardar_tarefas(tarefas)
             print("Tarefa adicionada.")
         elif opcao == "3":

@@ -3,8 +3,19 @@ from lista_tarefas import adicionar_tarefa, marcar_feita, apagar_tarefa
 
 def test_adicionar_tarefa():
     tarefas = []
-    adicionar_tarefa(tarefas, "Estudar Python")
-    assert tarefas == [{"texto": "Estudar Python", "feita": False}]
+    adicionar_tarefa(tarefas, "Estudar Python", "alta")
+    assert tarefas == [{"texto": "Estudar Python", "feita": False, "prioridade": "alta"}]
+
+def test_ordenacao_por_prioridade():
+    tarefas = []
+    adicionar_tarefa(tarefas, "Baixa", "baixa")
+    adicionar_tarefa(tarefas, "Alta", "alta")
+    adicionar_tarefa(tarefas, "Média", "média")
+    assert [t["texto"] for t in tarefas] == ["Alta", "Média", "Baixa"]
+
+def test_prioridade_invalida():
+    with pytest.raises(ValueError):
+        adicionar_tarefa([], "Teste", "urgente")
 
 def test_marcar_feita():
     tarefas = []

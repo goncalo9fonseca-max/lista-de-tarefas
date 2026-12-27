@@ -19,7 +19,8 @@ while True:
     print("\n1 - Ver tarefas")
     print("2 - Adicionar tarefa")
     print("3 - Marcar tarefa como feita")
-    print("4 - Sair")
+    print("4 - Apagar tarefa")
+    print("5 - Sair")
     opcao = input("Escolhe uma opção: ")
 
     if opcao == "1":
@@ -45,6 +46,15 @@ while True:
             print("Número inválido.")
 
     elif opcao == "4":
+        numero = int(input("Número da tarefa a apagar: "))
+        if 1 <= numero <= len(tarefas):
+            apagada = tarefas.pop(numero - 1)
+            guardar_tarefas(tarefas)
+            print(f"Tarefa apagada: {apagada['texto']}")
+        else:
+            print("Número inválido.")
+
+    elif opcao == "5":
         print("Até já!")
         break
 
